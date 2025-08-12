@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lista de Tarefas</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.4.0/confetti.browser.min.js"></script>
+  <style>
+    body {
+      font-family: 'Roboto', sans-serif;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      position: relative;
+      background-image: url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1470&q=80');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      color: #fff;
+    }
+    body::before {
+      content: "";
+      position: absolute;
+      top:0; left:0; right:0; bottom:0;
+      background-color: rgba(0,0,0,0.5);
+      z-index: 0;
+    }
+    .container, .start-screen {
+      position: relative;
+      z-index: 1;
+      color: #fff;
+    }
+    .container {
+      background-color: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+      padding: 30px;
+      width: 400px;
+      text-align: center;
+      display: none;
+      backdrop-filter: blur(10px);
+    }
+    h1 {
+      color: #fff;
+      margin-bottom: 20px;
+      font-size: 28px;
+    }
+    .level-container {
+      margin-bottom: 20px;
+    }
+    .level {
+      font-size: 20px;
+      margin-bottom: 5px;
+    }
+    .progress-bar {
+      width: 100%;
+      background-color: rgba(255,255,255,0.3);
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    .progress {
+      height: 10px;
+      background-color: #007bff;
+      width: 0;
+      transition: width 0.3s;
+    }
+    .input-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    #newTaskInput {
+      flex: 1;
+      padding: 12px 15px;
+      font-size: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.3s, box-shadow 0.3s;
+      background-color: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    #newTaskInput::placeholder {
+      color: rgba(255, 255, 255, 0.7);
+    }
+    #newTaskInput:focus {
+      border-color: #007bff;
+      box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.5);
+      background-color: rgba(255, 255, 255, 0.3);
+      color: #fff;
+    }
+    #addTaskButton {
+      padding: 12px 18px;
+      background-color: #007bff;
+      border: none;
+      border-radius: 8px;
+      color: white;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.3s, box-shadow 0.3s;
+      box-shadow: 0 2px 8px rgba(0, 123, 255, 0.6);
+    }
+    #addTaskButton:hover {
+      background-color: #0056b3;
+      box-shadow: 0 4px 12px rgba(0, 86, 179, 0.8);
+    }
+    ul {
+      list-style-type: none;
+      padding: 0;
+      margin-top: 20px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    li {
+  background: rgba(255, 255, 255, 0.2);
+  margin: 10px 0;
+  padding: 15px;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+  transition: background-color 0.3s;
+  color: #fff;
+  gap: 10px;
+}
+
+    li:hover {
+      background-color: rgba(255, 255, 255, 0.3);
+    }
+    .task {
+  flex-grow: 1;
+  font-size: 18px;
+  color: #ffffff;
+  word-break: break-word;
+}
+
+    .checked {
+      text-decoration: line-through;
+      color: rgba(255, 255, 255, 0.6);
+    }
+    input[type="checkbox"] {
+      cursor: pointer;
+      width: 20px;
+      height: 20px;
+    }
+    .start-screen {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(8px);
+      color: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 26px;
+      border-radius: 12px;
+      cursor: default;
+      flex-direction: column;
+      padding: 20px;
+      text-align: center;
+      user-select: none;
+    }
+    .start-screen button {
+      margin-top: 25px;
+      padding: 15px 40px;
+      font-size: 18px;
+      font-weight: 600;
+      background-color: #007bff;
+      border: none;
+      border-radius: 10px;
+      color: white;
+      cursor: pointer;
+      box-shadow: 0 6px 12px rgba(0, 123, 255, 0.4);
+      transition: background-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .start-screen button:hover {
+      background-color: #0056b3;
+      box-shadow: 0 8px 20px rgba(0, 86, 179, 0.6);
+    }
+    #trophiesContainer {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 10;
+      display: flex;
+      gap: 10px;
+    }
+    .trophy {
+      width: 40px;
+      height: 40px;
+      background: gold;
+      clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+      box-shadow: 0 0 8px 2px gold;
+    }
+    /* Troféu especial no canto inferior direito */
+    #specialTrophyContainer {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 20;
+    }
+    #specialTrophyContainer .trophy {
+      width: 60px !important;
+      height: 60px !important;
+      box-shadow: 0 0 15px 4px gold, 0 0 30px 8px orange !important;
+      cursor: default;
+    }
+    .level-up-message {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(0, 123, 255, 0.95);
+      padding: 30px 50px;
+      border-radius: 12px;
+      font-size: 24px;
+      font-weight: bold;
+      color: white;
+      z-index: 9999;
+      box-shadow: 0 0 20px rgba(0, 123, 255, 0.7);
+      display: none;
+      opacity: 1;
+    }
+    @media (max-width: 450px) {
+      .container {
+        width: 90%;
+      }
+      h1 {
+        font-size: 24px;
+      }
+      .input-group {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      #newTaskInput,
+      #addTaskButton {
+        width: 100%;
+      }
+    }
+    .delete-btn {
+  background: transparent;
+  border: none;
+  color: #ff4d4d;
+  font-size: 20px;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.delete-btn:hover {
+  transform: scale(1.2);
+  color: #ff1a1a;
+}
+
+  </style>
+</head>
+<body>
+
+<div class="start-screen">
+  <div>Bem-vindo! Pronto para organizar suas tarefas?</div>
+  <button onclick="startApp()">Começar</button>
+</div>
+
+<div class="container" id="taskContainer">
+  <h1>Minha Lista de Tarefas</h1>
+  <div class="level-container">
+    <div class="level" id="levelDisplay">Nível: 1</div>
+    <div class="progress-bar">
+      <div class="progress" id="progressBar"></div>
+    </div>
+  </div>
+  <div class="input-group">
+    <input type="text" id="newTaskInput" placeholder="Digite uma nova tarefa" onkeypress="checkEnter(event)" />
+    <button id="addTaskButton" onclick="addTask()">Adicionar</button>
+  </div>
+  <ul id="tasklist"></ul>
+</div>
+
+<div id="trophiesContainer"></div>
+<div id="specialTrophyContainer"></div>
+<div id="levelUpMessage" class="level-up-message"></div>
+
+<script>
+  let level = 1;
+  let xp = 0;
+  let xpToLevelUp = 5;
+  const trophiesContainer = document.getElementById('trophiesContainer');
+  const specialTrophyContainer = document.getElementById('specialTrophyContainer');
+  const progressBar = document.getElementById('progressBar');
+
+  if (Notification.permission !== "granted") {
+    Notification.requestPermission();
+  }
+
+  function toggleTask(checkbox) {
+  const task = checkbox.nextElementSibling;
+  const wasChecked = task.classList.contains('checked');
+
+  if (checkbox.checked && !wasChecked) {
+    task.classList.add('checked');
+    gainXP();
+  } else if (!checkbox.checked && wasChecked) {
+    task.classList.remove('checked');
+    loseXP();
+  }
+}
+
+
+  function gainXP() {
+    xp += 1;
+    updateLevel();
+  }
+function loseXP() {
+  if (xp > 0) {
+    xp -= 1;
+  } else if (level > 1) {
+    level--;
+    xpToLevelUp = Math.ceil(xpToLevelUp / 1.2); // Reverte o aumento do XP para subir de nível
+    xp = xpToLevelUp - 1; // Define XP no máximo antes de subir nível
+    removeTrophyIfNeeded();
+    updateLevelDisplay();
+  }
+  updateProgressBar(false);
+}
+
+function removeTrophyIfNeeded() {
+  // Remove troféus se o nível diminuiu e era múltiplo de 5
+  if (level % 5 === 0) {
+    // Remove um troféu comum
+    if (trophiesContainer.lastChild) {
+      trophiesContainer.removeChild(trophiesContainer.lastChild);
+    }
+  }
+}
+
+function updateLevelDisplay() {
+  document.getElementById('levelDisplay').textContent = `Nível: ${level}`;
+}
+
+  function updateLevel() {
+    if (xp >= xpToLevelUp) {
+      level++;
+      xp = 0;
+      showLevelUpMessage(`🎉 Parabéns! Você chegou ao Nível ${level}!`);
+      celebrate();
+      xpToLevelUp = Math.ceil(xpToLevelUp * 1.2);
+      if (level % 5 === 0) {
+        addTrophy();
+        addSpecialTrophy();
+      }
+      updateProgressBar(true);
+    } else {
+      updateProgressBar(false);
+    }
+  }
+
+function updateProgressBar(reset = false) {
+  const progressPercentage = (xp / xpToLevelUp) * 100;
+  document.getElementById('levelDisplay').textContent = `Nível: ${level}`;
+
+  if (reset) {
+    // Reset da barra sem transição para evitar bug visual
+    progressBar.style.transition = 'none';
+    progressBar.style.width = '0%';
+    void progressBar.offsetWidth; // força reflow
+    progressBar.style.transition = 'width 0.3s';
+  }
+
+  progressBar.style.width = reset ? '0%' : `${progressPercentage}%`;
+}
+
+
+  function showLevelUpMessage(message) {
+    const levelUpDiv = document.getElementById('levelUpMessage');
+    levelUpDiv.textContent = message;
+    levelUpDiv.style.display = 'block';
+    levelUpDiv.style.opacity = '1';
+
+    setTimeout(() => {
+      levelUpDiv.style.transition = 'opacity 1s';
+      levelUpDiv.style.opacity = '0';
+      setTimeout(() => {
+        levelUpDiv.style.display = 'none';
+        levelUpDiv.style.transition = '';
+      }, 1000);
+    }, 3000);
+  }
+
+  function celebrate() {
+    const duration = 2 * 1000;
+    const animationEnd = Date.now() + duration;
+    const defaults = {
+      startVelocity: 30,
+      spread: 360,
+      ticks: 60,
+      gravity: -0.5,
+      angle: 90,
+      colors: ['#ff0', '#0f0', '#00f', '#f00', '#ff0', '#0ff']
+    };
+
+    (function frame() {
+      const timeLeft = animationEnd - Date.now();
+      if (timeLeft <= 0) return;
+      const particleCount = 50 * (timeLeft / duration);
+      confetti(Object.assign({}, defaults, {
+        particleCount,
+        origin: { x: Math.random(), y: 1.1 }
+      }));
+      requestAnimationFrame(frame);
+    })();
+
+    if (Notification.permission === "granted") {
+      new Notification(`Parabéns! Você chegou ao nível ${level}! 🎉`);
+    }
+  }
+
+  function addTrophy() {
+    const trophy = document.createElement('div');
+    trophy.className = 'trophy';
+    trophy.title = `Troféu do Nível ${level}`;
+    trophiesContainer.appendChild(trophy);
+  }
+
+  function addSpecialTrophy() {
+    specialTrophyContainer.innerHTML = '';
+    const trophy = document.createElement('div');
+    trophy.className = 'trophy';
+    trophy.title = `Troféu Especial do Nível ${level}`;
+    specialTrophyContainer.appendChild(trophy);
+
+    // Apaga o troféu especial depois de 5 segundos
+    setTimeout(() => {
+      if (specialTrophyContainer.contains(trophy)) {
+        trophy.style.transition = 'opacity 1s';
+        trophy.style.opacity = '0';
+                setTimeout(() => {
+          specialTrophyContainer.removeChild(trophy);
+        }, 1000);
+      }
+    }, 5000);
+  }
+
+ function addTask() {
+  const input = document.getElementById('newTaskInput');
+  const taskText = input.value.trim();
+  if (taskText === '') return;
+
+  const li = document.createElement('li');
+
+  const checkbox = document.createElement('input');
+  checkbox.type = 'checkbox';
+  checkbox.onchange = () => toggleTask(checkbox);
+
+  const span = document.createElement('span');
+  span.className = 'task';
+  span.textContent = taskText;
+
+  const deleteButton = document.createElement('button');
+  deleteButton.textContent = '🗑️';
+  deleteButton.className = 'delete-btn';
+  deleteButton.onclick = () => li.remove();
+
+  li.appendChild(checkbox);
+  li.appendChild(span);
+  li.appendChild(deleteButton);
+
+  document.getElementById('tasklist').appendChild(li);
+  input.value = '';
+}
+  function checkEnter(event) {
+    if (event.key === 'Enter') {
+      addTask();
+    }
+  }
+
+  function startApp() {
+    document.querySelector('.start-screen').style.display = 'none';
+    document.getElementById('taskContainer').style.display = 'block';
+  }
+
+  // Inicializa a barra de progresso e nível
+  updateProgressBar();
+
+</script>
+
+</body>
+</html>
